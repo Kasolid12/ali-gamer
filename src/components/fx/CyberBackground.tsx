@@ -43,26 +43,15 @@ export function CyberBackground() {
       alpha: Math.random() * 0.55 + 0.2,
     }));
 
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseRef.current = {
-        x: (e.clientX / Math.max(width, 1) - 0.5) * 26,
-        y: (e.clientY / Math.max(height, 1) - 0.5) * 26,
-      };
-    };
-
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-
     let rafId = 0;
 
-    const render = () => {
+    const draw = () => {
       ctx.clearRect(0, 0, width, height);
+
+      // Parallax is part of the motion effect, so skip it when the user
+      // prefers reduced motion.
+      const offsetX = prefersReduced ? 0 : mouseRef.current.x * 0.4;
+      const offsetY = prefersReduced ? 0 : mouseRef.current.y * 0.4;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -76,8 +65,8 @@ export function CyberBackground() {
           if (p.y > height) p.y = 0;
         }
 
-        const drawX = p.x + mouseRef.current.x * 0.4;
-        const drawY = p.y + mouseRef.current.y * 0.4;
+        const drawX = p.x + offsetX;
+        const drawY = p.y + offsetY;
 
         ctx.beginPath();
         ctx.arc(drawX, drawY, p.size, 0, Math.PI * 2);
@@ -88,13 +77,13 @@ export function CyberBackground() {
         // Connect close cyber particles
         for (let j = i + 1; j < particles.length; j++) {
           const p2 = particles[j];
-          const dx = drawX - (p2.x + mouseRef.current.x * 0.4);
-          const dy = drawY - (p2.y + mouseRef.current.y * 0.4);
+          const dx = drawX - (p2.x + offsetX);
+          const dy = drawY - (p2.y + offsetY);
           const dist = Math.hypot(dx, dy);
           if (dist < 125) {
             ctx.beginPath();
             ctx.moveTo(drawX, drawY);
-            ctx.lineTo(p2.x + mouseRef.current.x * 0.4, p2.y + mouseRef.current.y * 0.4);
+            ctx.lineTo(p2.x + offsetX, p2.y + offsetY);
             ctx.strokeStyle = "#00F0FF";
             ctx.globalAlpha = (1 - dist / 125) * 0.085;
             ctx.lineWidth = 0.75;
@@ -104,12 +93,43 @@ export function CyberBackground() {
       }
 
       ctx.globalAlpha = 1;
-      if (!prefersReduced) {
-        rafId = window.requestAnimationFrame(render);
-      }
     };
 
-    render();
+    const loop = () => {
+      draw();
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const handleResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+
+      // Keep the static scene valid after a viewport change.
+      for (const p of particles) {
+        p.x = Math.min(p.x, width);
+        p.y = Math.min(p.y, height);
+      }
+
+      if (prefersReduced) draw();
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      mouseRef.current = {
+        x: (e.clientX / Math.max(width, 1) - 0.5) * 26,
+        y: (e.clientY / Math.max(height, 1) - 0.5) * 26,
+      };
+    };
+
+    window.addEventListener("resize", handleResize);
+    if (!prefersReduced) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    }
+
+    if (prefersReduced) {
+      draw();
+    } else {
+      rafId = window.requestAnimationFrame(loop);
+    }
 
     return () => {
       window.cancelAnimationFrame(rafId);

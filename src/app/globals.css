@@ -22,6 +22,19 @@ body {
   color: #f1f5f9;
 }
 
+/*
+ * Hide the native OS cursor only when the custom reticle is actually active
+ * (fine pointer + motion allowed). The class is added by CustomCursor on mount,
+ * so touch devices, keyboard users, and reduced-motion users keep the native
+ * cursor as a safe fallback.
+ */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
 /* Custom sleek cyber scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

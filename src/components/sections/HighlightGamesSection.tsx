@@ -100,7 +100,8 @@ export function HighlightGamesSection({ onSelectGameForRequest }: HighlightGames
                     cyberSound.playClick();
                     setActiveId(game.id);
                   }}
-                  className={`rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold transition cursor-pointer ${
+                  aria-pressed={isSelected}
+                  className={`rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05050A] ${
                     isSelected
                       ? "bg-white/10 text-white shadow-[0_0_20px_rgba(255,255,255,0.08)]"
                       : "border-white/10 bg-[#0A0F1D]/70 text-slate-400 hover:border-white/25 hover:text-slate-200"
@@ -122,7 +123,11 @@ export function HighlightGamesSection({ onSelectGameForRequest }: HighlightGames
           {highlightGames.map((game) => {
             const isActive = game.id === activeId;
             return (
-              <div key={game.id} className="highlight-card-reveal">
+              <div
+                key={game.id}
+                className="highlight-card-reveal rounded-xl focus-within:ring-2 focus-within:ring-cyan-300/70 focus-within:ring-offset-2 focus-within:ring-offset-[#05050A]"
+                onFocus={() => setActiveId(game.id)}
+              >
                 <TiltCard
                   glowColor={game.glowRgba}
                   onMouseEnter={() => {
@@ -215,7 +220,7 @@ export function HighlightGamesSection({ onSelectGameForRequest }: HighlightGames
                     <button
                       type="button"
                       onClick={() => handleRequest(game)}
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 font-display text-xs font-bold tracking-wider text-[#05050A] uppercase clip-chamfer-sm transition hover:brightness-110 cursor-pointer"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 font-display text-xs font-bold tracking-wider text-[#05050A] uppercase clip-chamfer-sm transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05050A] cursor-pointer"
                       style={{
                         background: `linear-gradient(90deg, ${game.accentHex}, ${game.secondaryHex})`,
                       }}

@@ -19,6 +19,11 @@ export function CustomCursor() {
     const dot = dotRef.current;
     if (!outer || !dot) return;
 
+    // Hide the native OS cursor while the reticle is active. The CSS rule is
+    // gated by the same fine-pointer / reduced-motion media conditions.
+    const root = document.documentElement;
+    root.classList.add("has-custom-cursor");
+
     let mouseX = -100;
     let mouseY = -100;
     let curX = -100;
@@ -61,6 +66,7 @@ export function CustomCursor() {
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      root.classList.remove("has-custom-cursor");
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseleave", onMouseLeave);
@@ -73,7 +79,7 @@ export function CustomCursor() {
         ref={outerRef}
         data-active="false"
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[90] hidden h-8 w-8 rounded-full border border-cyan-400/70 opacity-0 transition-[border-color,background-color] duration-150 md:block data-[active=true]:border-[#FF4655] data-[active=true]:bg-[#FF4655]/10"
+        className="pointer-events-none fixed top-0 left-0 z-[90] h-8 w-8 rounded-full border border-cyan-400/70 opacity-0 transition-[border-color,background-color] duration-150 data-[active=true]:border-[#FF4655] data-[active=true]:bg-[#FF4655]/10"
       >
         <span className="absolute -top-1 left-1/2 h-1.5 w-[1px] -translate-x-1/2 bg-cyan-400" />
         <span className="absolute -bottom-1 left-1/2 h-1.5 w-[1px] -translate-x-1/2 bg-cyan-400" />
@@ -83,7 +89,7 @@ export function CustomCursor() {
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[91] hidden h-1.5 w-1.5 rounded-full bg-cyan-300 opacity-0 shadow-[0_0_10px_#00F0FF] md:block"
+        className="pointer-events-none fixed top-0 left-0 z-[91] h-1.5 w-1.5 rounded-full bg-cyan-300 opacity-0 shadow-[0_0_10px_#00F0FF]"
       />
     </>
   );

@@ -8,8 +8,9 @@ Dibangun dengan nuansa futuristik esports — OLED dark, aksen cyan/crimson/gold
 
 - **Cyber boot preloader** singkat dengan tombol skip dan `sessionStorage` (tidak muncul berulang di sesi yang sama).
 - **Hero sinematik** dengan CTA magnetik, panel live lobby telemetry, serta artwork SVG *Cyber Command Arena*.
-- **3 game highlight interaktif** — kartu 3D tilt, holographic sheen, ambient glow adaptif per game, dan tombol yang langsung mengisi form request.
+- **3 game highlight interaktif** — kartu 3D tilt, holographic sheen, ambient glow adaptif per game, dan tombol yang langsung mengisi form request. Ambient glow juga mengikuti fokus keyboard.
 - **All-Platform Game Universe** — filter platform beranimasi, pencarian live, dan kartu request game bebas.
+- **Detail sinematik** — marquee ribbon miring dua arah dan custom targeting reticle yang menggantikan kursor OS di perangkat pointer presisi (otomatis nonaktif untuk layar sentuh dan `prefers-reduced-motion`).
 - **Alur 4 langkah** menuju lobby + panel etika komunitas (gratis, anti-toxic, semua rank, mic opsional).
 - **Ticket Builder tanpa backend palsu** — membuat kode tiket lokal, lalu mengirim lewat aplikasi email (`mailto:`) atau menyalin tiket dan membuka DM Instagram.
 - **Kontak resmi terpusat** — Instagram dan Email dengan tombol buka link, salin instan, dan toast notifikasi.
