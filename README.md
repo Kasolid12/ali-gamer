@@ -1,36 +1,137 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ali Gamer — Open Mabar Hub
 
-## Getting Started
+Landing page komunitas **Open Mabar bersama Ali Gamer**: ajakan main bareng yang gratis dan terbuka untuk segala game **PC & Mobile**, dengan sorotan utama **Mobile Legends: Bang Bang**, **Valorant**, dan **Dead by Daylight**.
 
-First, run the development server:
+Dibangun dengan nuansa futuristik esports — OLED dark, aksen cyan/crimson/gold, panel HUD, animasi scroll, dan artwork SVG kustom tanpa dependensi gambar eksternal.
+
+## Fitur
+
+- **Cyber boot preloader** singkat dengan tombol skip dan `sessionStorage` (tidak muncul berulang di sesi yang sama).
+- **Hero sinematik** dengan CTA magnetik, panel live lobby telemetry, serta artwork SVG *Cyber Command Arena*.
+- **3 game highlight interaktif** — kartu 3D tilt, holographic sheen, ambient glow adaptif per game, dan tombol yang langsung mengisi form request.
+- **All-Platform Game Universe** — filter platform beranimasi, pencarian live, dan kartu request game bebas.
+- **Alur 4 langkah** menuju lobby + panel etika komunitas (gratis, anti-toxic, semua rank, mic opsional).
+- **Ticket Builder tanpa backend palsu** — membuat kode tiket lokal, lalu mengirim lewat aplikasi email (`mailto:`) atau menyalin tiket dan membuka DM Instagram.
+- **Kontak resmi terpusat** — Instagram dan Email dengan tombol buka link, salin instan, dan toast notifikasi.
+- **Tactile sound FX opsional** via Web Audio API (default mati).
+- **Responsif** dari 375px hingga desktop, mendukung `prefers-reduced-motion`, dan aman terhadap SSR.
+
+## Tech Stack
+
+| Kebutuhan | Teknologi |
+| --- | --- |
+| Framework | Next.js 16 (App Router) + React 19 + TypeScript |
+| Styling | Tailwind CSS v4 |
+| Scroll & reveal animation | GSAP + ScrollTrigger |
+| Micro-interaction & layout animation | Framer Motion |
+| Background partikel | HTML5 Canvas |
+| Ikon | `lucide-react` + SVG kustom |
+| Tipografi | Chakra Petch, Plus Jakarta Sans, JetBrains Mono (`next/font`) |
+
+## Menjalankan Secara Lokal
+
+Prasyarat: Node.js 20+ dan npm.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Menjalankan development server (webpack) |
+| `npm run build` | Membuat production build |
+| `npm start` | Menjalankan hasil production build |
+| `npm run lint` | Menjalankan ESLint |
+| `npx tsc --noEmit` | Pemeriksaan tipe TypeScript |
 
-## Learn More
+## Struktur Proyek
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/
+├─ app/
+│  ├─ layout.tsx              # Font, metadata, dan shell HTML
+│  ├─ page.tsx                # Entry point halaman
+│  └─ globals.css             # Theme Tailwind, clip-path, grid, keyframes
+├─ config/
+│  └─ site.ts                 # Brand, kontak IG/Email, jam aktif, nav links
+├─ data/
+│  └─ games.ts                # Highlight games, universe games, quest, rules, FAQ
+├─ lib/
+│  └─ sound.ts                # Web Audio synth untuk SFX UI
+├─ components/
+│  ├─ AliGamerExperience.tsx  # Orkestrator state form, copy, toast, scroll
+│  ├─ fx/                     # Preloader, canvas bg, cursor, tilt, magnetic, SVG art
+│  └─ sections/               # Navbar, Hero, Marquee, Highlights, AllGames,
+│                             # HowToJoin, ContactRequest, FaqFooter
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Kustomisasi
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. Kontak & identitas brand
 
-## Deploy on Vercel
+Semua data utama ada di **`src/config/site.ts`**. Ganti placeholder berikut sebelum publikasi:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```ts
+contact: {
+  instagramHandle: "@aligamer.id",
+  instagramUrl: "https://instagram.com/aligamer.id",
+  email: "hello@aligamer.id",
+  mailtoSubjectPrefix: "[OPEN MABAR ALI GAMER]",
+},
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Jam mabar, status lobby, region server, dan link navigasi juga diatur di file yang sama.
+
+### 2. Game, langkah, aturan, dan FAQ
+
+Konten seksi diatur di **`src/data/games.ts`**:
+
+- `highlightGames` — 3 game sorotan beserta palet warna, mode favorit, dan playstyle.
+- `universeGames` — roster game PC/Mobile/Crossplay untuk grid dan filter.
+- `questSteps` — alur 4 langkah cara join.
+- `lobbyRules` — etika komunitas.
+- `faqItems` — isi accordion FAQ.
+- `marqueeItems` — teks pada ticker.
+
+### 3. Warna dan gaya visual
+
+Token warna, font, serta utilitas seperti `.clip-chamfer`, `.bg-cyber-grid`, dan keyframes marquee/ECG berada di **`src/app/globals.css`**.
+
+## Cara Kerja Request Mabar
+
+Form bersifat **client-side**: saat dikirim, halaman membuat kode tiket acak (contoh `AG-4821`) dan menampilkan preview tiket. Belum ada pengiriman otomatis ke server; pengunjung memilih salah satu:
+
+1. **Kirim via Aplikasi Email** — membuka `mailto:` dengan subjek dan isi tiket yang sudah diformat.
+2. **Salin Tiket & Buka IG DM** — menyalin tiket ke clipboard dan membuka profil Instagram.
+
+Dengan begitu tidak ada klaim pengiriman palsu dan tidak diperlukan backend/database.
+
+## Deployment
+
+Proyek ini adalah halaman statis yang dapat di-deploy ke Vercel, Netlify, atau hosting Next.js lainnya.
+
+**Vercel:**
+
+1. Import repository GitHub ke Vercel.
+2. Framework preset terdeteksi otomatis sebagai Next.js.
+3. Deploy — tidak ada environment variable yang dibutuhkan.
+
+Atau via CLI:
+
+```bash
+npx vercel
+```
+
+## Catatan Aset
+
+- Seluruh artwork (arena hero, key art MLBB/Valorant/DbD) dibuat sebagai SVG/CSS kustom di dalam repo, sehingga tidak ada gambar eksternal yang berisiko 404.
+- Nama dan merek game adalah milik pemegang hak masing-masing. Situs ini merupakan halaman komunitas personal, bukan situs resmi atau afiliasi dari pihak game.
+
+## Lisensi
+
+Belum ditetapkan. Tambahkan file `LICENSE` bila repository akan dipublikasikan dengan lisensi tertentu.
